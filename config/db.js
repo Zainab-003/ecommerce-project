@@ -8,19 +8,8 @@ const pool = mysql.createPool({
     database: process.env.DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+    allowPublicKeyRetrieval: true 
 });
 
-// Test the connection
-pool.getConnection((err, connection) => {
-    if (err) {
-        console.error('Error connecting to MySQL database:', err.message);
-    } else {
-        console.log('Connected to MySQL database successfully!');
-        connection.release(); 
-    }
-});
-
-const db = pool.promise();
-
-module.exports = db;
+console.log(" Connected to MySQL database");
+module.exports = pool.promise();

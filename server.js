@@ -2,48 +2,47 @@ const express = require('express');
 const session = require('express-session');
 const path = require('path');
 const dotenv = require('dotenv');
-const db = require('./config/db'); // This connects to your database
+const flash = require('connect-flash');
 
 dotenv.config();
-
+const db = require('./config/db');
 const app = express();
 
-// 1. MIDDLEWARE SETUP
-
-app.use(express.json());
+// Middleware
 app.use(express.urlencoded({ extended: true }));
-
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// EJS Setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Session & Flash Setup
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: false,
-    cookie: { 
-        httpOnly: true, // Prevents XSS from accessing cookies
-        maxAge: 1000 * 60 * 60 * 24 // 1 day expiry
-    }
+    saveUninitialized: false
 }));
+app.use(flash());
 
+// Global Variables 
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
+    res.locals.error = req.flash('error');
+    res.locals.success = req.flash('success');
     next();
 });
 
+// --- ROUTES ---
+const authRoutes = require('./routes/auth');
+app.use('/', authRoutes);
 
-// 2. ROUTES
+const cartRoutes = require('./routes/cart');
+app.use('/cart', cartRoutes);
 
-app.get('/', (req, res) => {
-    res.render('home', { title: 'StepNStyle - Home' });
-});
+const productRoutes = require('./routes/products'); // <--- RUBY'S PRODUCTS
+app.use('/', productRoutes);
 
-
-// 3. START SERVER
-
+// Start Server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(` Server running on http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

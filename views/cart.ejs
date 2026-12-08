@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= title %></title>
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .btn { padding: 5px 10px; background: #333; color: white; text-decoration: none; border: none; cursor: pointer; }
+        .btn-danger { background: red; }
+    </style>
+</head>
+<body>
+    <h1>Your Shopping Cart</h1>
+
+    <% if (typeof success !== 'undefined' && success.length > 0) { %>
+        <p style="color: green;"><%= success %></p>
+    <% } %>
+
+    <% if (cartItems.length === 0) { %>
+        <p>Your cart is empty. <a href="/">Go shopping!</a></p>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% cartItems.forEach(item => { %>
+                    <tr>
+                        <td><%= item.name %></td>
+                        <td>$<%= item.price %></td>
+                        <td>
+                            <form action="/cart/update" method="POST" style="display:inline;">
+                                <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
+                                <input type="hidden" name="action" value="decrease">
+                                <button type="submit" class="btn">-</button>
+                            </form>
+                            
+                            <%= item.quantity %>
+                            
+                            <form action="/cart/update" method="POST" style="display:inline;">
+                                <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
+                                <input type="hidden" name="action" value="increase">
+                                <button type="submit" class="btn">+</button>
+                            </form>
+                        </td>
+                        <td>$<%= (item.price * item.quantity).toFixed(2) %></td>
+                        <td>
+                            <form action="/cart/remove" method="POST">
+                                <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
+                                <button type="submit" class="btn btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>Total: $<%= total %></h2>
+        
+        <a href="/checkout" class="btn" style="padding: 10px 20px; font-size: 18px; margin-top: 10px; display: inline-block;">Proceed to Checkout</a>
+    <% } %>
+</body>
+</html>

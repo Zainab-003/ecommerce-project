@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <h1>Login</h1>
+
+        <% if (typeof error !== 'undefined' && error.length > 0) { %> 
+            <div class="flash-message flash-error"><%= error %></div> 
+        <% } %>
+        <% if (typeof success !== 'undefined' && success.length > 0) { %> 
+            <div class="flash-message flash-success"><%= success %></div> 
+        <% } %>
+
+        <form action="/login" method="POST">
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div style="margin-top: 15px; font-size: 14px;">
+        <a href="/forgot-password">Forgot your password?</a>
+        </div>
+        
+        <p>Don't have an account? <a href="/register">Register here</a></p>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
