@@ -40,7 +40,7 @@ app.use('/', authRoutes);
 const cartRoutes = require('./routes/cart');
 app.use('/cart', cartRoutes);
 
-const productRoutes = require('./routes/products'); // <--- RUBY'S PRODUCTS
+const productRoutes = require('./routes/products'); 
 app.use('/', productRoutes);
 
 // Start Server
