@@ -124,7 +124,6 @@ router.get('/product/:id', async (req, res) => {
         const [products] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
         if (products.length === 0) return res.send('Product not found');
         
-        // This loads the product-details.ejs file
         res.render('product-details', { 
             title: products[0].name, 
             product: products[0] 

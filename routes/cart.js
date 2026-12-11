@@ -7,7 +7,6 @@ const { isLoggedIn } = require('../middleware/auth');
 router.get('/', isLoggedIn, async (req, res) => {
     try {
         const userId = req.session.user.id;
-        // Fetch cart items with product details (Including stock!)
         const [cartItems] = await db.query(`
             SELECT c.id as cart_id, c.quantity, p.id as product_id, p.name, p.price, p.image_url, p.stock 
             FROM cart_items c 

@@ -4,15 +4,12 @@
         <p>&copy; 2026 StepNStyle - Footwear & Bags. All rights reserved.</p>
     </footer>
 
-    <!-- Scripts -->
     <script>
-        // --- DROPDOWN MENU LOGIC ---
         function openDropdown(event) {
             event.stopPropagation();
             document.getElementById("myDropdown").classList.add("show");
         }
 
-        // Close Dropdown if clicked outside
         window.onclick = function(event) {
             if (!event.target.matches('.dropbtn') && !event.target.closest('.dropbtn')) {
                 var dropdowns = document.getElementsByClassName("dropdown-content");
@@ -40,15 +37,15 @@
             if (voiceBtn) {
                 voiceBtn.addEventListener('click', () => {
                     recognition.start();
-                    if(micIcon) micIcon.style.color = 'red'; // Turns red while listening
+                    if(micIcon) micIcon.style.color = 'red'; 
                 });
             }
 
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
                 if (searchInput) searchInput.value = transcript;
-                if(micIcon) micIcon.style.color = '#666'; // Resets color
-                if (searchInput) searchInput.form.submit(); // Automatically searches!
+                if(micIcon) micIcon.style.color = '#666'; 
+                if (searchInput) searchInput.form.submit(); 
             };
 
             recognition.onspeechend = () => {
