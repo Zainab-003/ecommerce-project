@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+
+<div class="orders-container">
+    <h1 class="page-title">My Orders</h1>
+
+    <% if (typeof orders === 'undefined' || orders.length === 0) { %>
+        <!-- If there are no orders -->
+        <div class="empty-state">
+            <h2>No orders found</h2>
+            <p>You haven't placed any orders yet.</p>
+            <a href="/products" class="btn-shop">Start Shopping</a>
+        </div>
+    <% } else { %>
+        <!-- If there are orders, show the table -->
+        <div class="orders-card">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(function(order) { %>
+                        <tr>
+                            <td><strong>#<%= order.id %></strong></td>
+                            <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                            <td>$<%= order.total_amount %></td>
+                            <td>
+                                <span class="status-badge status-<%= order.status ? order.status.toLowerCase() : 'pending' %>">
+                                    <%= order.status || 'Pending' %>
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/orders/<%= order.id %>" class="btn-view">View Details</a>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,110 @@
+<%- include('partials/header') %>
+
+<div class="receipt-container">
+    <div class="receipt-header">
+        <div>
+            <h1>Order #<%= order.id %></h1>
+            <p class="text-muted">Placed on <%= new Date(order.created_at).toLocaleDateString() %></p>
+        </div>
+        <div>
+            <span class="status-badge status-<%= order.status ? order.status.toLowerCase() : 'pending' %>">
+                <%= order.status || 'Pending' %>
+            </span>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (typeof error !== 'undefined' && error.length > 0) { %>
+        <div class="flash-message flash-error"><%= error %></div>
+    <% } %>
+    <% if (typeof success !== 'undefined' && success.length > 0) { %>
+        <div class="flash-message flash-success"><%= success %></div>
+    <% } %>
+
+    <div class="receipt-grid">
+        <!-- Left Side: Items -->
+        <div class="receipt-items">
+            <h3>Items Ordered</h3>
+            <hr>
+            <% if (items && items.length > 0) { %>
+                <% items.forEach(item => { %>
+                    <div class="receipt-item" style="flex-direction: column; align-items: stretch;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <img src="<%= item.image_url %>" alt="<%= item.name %>">
+                            <div class="receipt-item-info">
+                                <h4><%= item.name %></h4>
+                                <p>Qty: <%= item.quantity %></p>
+                            </div>
+                            <div class="receipt-item-price">
+                                $<%= (item.price * item.quantity).toFixed(2) %>
+                            </div>
+                        </div>
+
+                        <!-- REVIEW SECTION FOR THIS ITEM -->
+                        <div style="margin-top: 15px; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px dashed #ccc;">
+                            <% if (item.has_reviewed) { %>
+                                <p style="color: green; margin: 0; font-weight: bold;">Item reviewed.</p>
+                            <% } else { %>
+                                <p style="margin: 0 0 10px 0; font-weight: bold; font-size: 14px;">Leave a Review:</p>
+                                <form action="/orders/<%= order.id %>/review/<%= item.product_id %>" method="POST" style="display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap;">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <div>
+                                        <label style="font-size: 12px;">Rating (1-5):</label><br>
+                                        <input type="number" name="rating" min="1" max="5" required style="width: 60px; padding: 5px;">
+                                    </div>
+                                    <div style="flex: 1; min-width: 200px;">
+                                        <label style="font-size: 12px;">Comment:</label><br>
+                                        <input type="text" name="comment" required style="width: 100%; padding: 5px;" placeholder="What did you think?">
+                                    </div>
+                                    <button type="submit" class="btn-view" style="margin-top: 18px; padding: 6px 12px;">Submit</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p>No items found for this order.</p>
+            <% } %>
+        </div>
+
+        <!-- Right Side: Summary -->
+        <div class="receipt-summary">
+            <h3>Order Summary</h3>
+            <hr>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>$<%= order.total_amount %></span>
+            </div>
+            <% if (order.discount_applied > 0) { %>
+                <div class="summary-row" style="color: #dc3545;">
+                    <span>Discount Applied</span>
+                    <span>-$<%= order.discount_applied %></span>
+                </div>
+            <% } %>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>Free</span>
+            </div>
+            <hr>
+            <div class="summary-row total">
+                <span>Total Paid</span>
+                <span>$<%= order.total_amount %></span>
+            </div>
+
+            <h3 style="margin-top: 30px;">Shipping Info</h3>
+            <hr>
+            <p class="shipping-address">
+                <strong>Address:</strong><br>
+                <%= order.shipping_address %>
+            </p>
+            <p><strong>Payment Method:</strong><br> <%= order.payment_method %></p>
+        </div>
+    </div>
+    
+    <div class="receipt-footer">
+        <a href="/orders" class="btn-back">&larr; Back to My Orders</a>
+        <a href="/" class="btn-shop">Continue Shopping</a>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

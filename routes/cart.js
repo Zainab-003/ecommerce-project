@@ -7,9 +7,9 @@ const { isLoggedIn } = require('../middleware/auth');
 router.get('/', isLoggedIn, async (req, res) => {
     try {
         const userId = req.session.user.id;
-        // Fetch cart items with product details
+        // Fetch cart items with product details (Including stock!)
         const [cartItems] = await db.query(`
-            SELECT c.id as cart_id, c.quantity, p.id as product_id, p.name, p.price, p.image_url 
+            SELECT c.id as cart_id, c.quantity, p.id as product_id, p.name, p.price, p.image_url, p.stock 
             FROM cart_items c 
             JOIN products p ON c.product_id = p.id 
             WHERE c.user_id = ?
@@ -37,13 +37,25 @@ router.post('/add', isLoggedIn, async (req, res) => {
     try {
         const userId = req.session.user.id;
         const { product_id, quantity } = req.body;
-        const qty = parseInt(quantity) || 1;
+        const qty = parseInt(quantity);
+        if (isNaN(qty) || qty < 1) {
+         req.flash('error', 'Invalid quantity.');
+         return res.redirect('/cart');
+}
 
-        // Check if item already in cart
+        const [products] = await db.query('SELECT stock, name FROM products WHERE id = ?', [product_id]);
+        const product = products[0];
+
         const [existing] = await db.query(
-            'SELECT * FROM cart_items WHERE user_id = ? AND product_id = ?', 
+            'SELECT quantity FROM cart_items WHERE user_id = ? AND product_id = ?', 
             [userId, product_id]
         );
+        const currentQty = existing.length > 0 ? existing[0].quantity : 0;
+
+        if (currentQty + qty > product.stock) {
+            req.flash('error', `Sorry, we only have ${product.stock} units of ${product.name} in stock.`);
+            return res.redirect('/cart');
+        }
 
         if (existing.length > 0) {
             await db.query(
@@ -71,11 +83,25 @@ router.post('/update', isLoggedIn, async (req, res) => {
         const userId = req.session.user.id;
         const { cart_id, action } = req.body;
 
+        // Get current quantity and stock limit
+        const [items] = await db.query(`
+            SELECT c.quantity, p.stock 
+            FROM cart_items c 
+            JOIN products p ON c.product_id = p.id 
+            WHERE c.id = ? AND c.user_id = ?
+        `, [cart_id, userId]);
+        
+        const item = items[0];
+
         if (action === 'increase') {
-            await db.query('UPDATE cart_items SET quantity = quantity + 1 WHERE id = ? AND user_id = ?', [cart_id, userId]);
+       
+            if (item.quantity < item.stock) {
+                await db.query('UPDATE cart_items SET quantity = quantity + 1 WHERE id = ? AND user_id = ?', [cart_id, userId]);
+            } else {
+                req.flash('error', 'Maximum stock limit reached for this item.');
+            }
         } else if (action === 'decrease') {
-            const [item] = await db.query('SELECT quantity FROM cart_items WHERE id = ? AND user_id = ?', [cart_id, userId]);
-            if (item[0].quantity > 1) {
+            if (item.quantity > 1) {
                 await db.query('UPDATE cart_items SET quantity = quantity - 1 WHERE id = ? AND user_id = ?', [cart_id, userId]);
             } else {
                 await db.query('DELETE FROM cart_items WHERE id = ? AND user_id = ?', [cart_id, userId]);

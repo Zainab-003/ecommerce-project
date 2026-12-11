@@ -1,69 +1,106 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title><%= title %></title>
-    <style>
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        .btn { padding: 5px 10px; background: #333; color: white; text-decoration: none; border: none; cursor: pointer; }
-        .btn-danger { background: red; }
-    </style>
-</head>
-<body>
-    <h1>Your Shopping Cart</h1>
+<%- include('partials/header') %>
 
-    <% if (typeof success !== 'undefined' && success.length > 0) { %>
-        <p style="color: green;"><%= success %></p>
-    <% } %>
+<div class="cart-container">
+    <h1 class="cart-title">Your Shopping Cart</h1>
 
     <% if (cartItems.length === 0) { %>
-        <p>Your cart is empty. <a href="/">Go shopping!</a></p>
+        <!-- Empty Cart State -->
+        <div class="empty-cart">
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything yet.</p>
+            <a href="/products" class="btn-continue">Start Shopping</a>
+        </div>
     <% } else { %>
-        <table>
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
+        <div class="cart-layout">
+            
+            <!-- LEFT SIDE: ITEMS -->
+            <div class="cart-items">
+                <div class="cart-header">
+                    <span>Product</span>
+                    <span>Price</span>
+                    <span>Quantity</span>
+                    <span>Subtotal</span>
+                    <span></span>
+                </div>
+
                 <% cartItems.forEach(item => { %>
-                    <tr>
-                        <td><%= item.name %></td>
-                        <td>$<%= item.price %></td>
-                        <td>
-                            <form action="/cart/update" method="POST" style="display:inline;">
+                    <div class="cart-item">
+                        <!-- Product Info -->
+                        <div class="item-info">
+                            <img src="<%= item.image_url %>" alt="<%= item.name %>">
+                            <div>
+                                <h3><%= item.name %></h3>
+                            </div>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="item-price">
+                            $<%= item.price %>
+                        </div>
+
+                        <!-- Quantity Controls -->
+                        <div class="item-quantity">
+                            <form action="/cart/update" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
                                 <input type="hidden" name="action" value="decrease">
-                                <button type="submit" class="btn">-</button>
+                                <button type="submit">-</button>
                             </form>
                             
-                            <%= item.quantity %>
+                            <span><%= item.quantity %></span>
                             
-                            <form action="/cart/update" method="POST" style="display:inline;">
+                            <form action="/cart/update" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
                                 <input type="hidden" name="action" value="increase">
-                                <button type="submit" class="btn">+</button>
+                                <button type="submit">+</button>
                             </form>
-                        </td>
-                        <td>$<%= (item.price * item.quantity).toFixed(2) %></td>
-                        <td>
-                            <form action="/cart/remove" method="POST">
-                                <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
-                                <button type="submit" class="btn btn-danger">Remove</button>
-                            </form>
-                        </td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
+                        </div>
 
-        <h2>Total: $<%= total %></h2>
-        
-        <a href="/checkout" class="btn" style="padding: 10px 20px; font-size: 18px; margin-top: 10px; display: inline-block;">Proceed to Checkout</a>
+                        <!-- Subtotal -->
+                        <div class="item-subtotal">
+                            $<%= (item.price * item.quantity).toFixed(2) %>
+                        </div>
+
+                        <!-- Remove Button -->
+                        <div class="item-remove">
+                            <form action="/cart/remove" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="cart_id" value="<%= item.cart_id %>">
+                                <button type="submit" title="Remove item">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+                
+                <a href="/products" class="back-link">&larr; Continue Shopping</a>
+            </div>
+
+            <!-- RIGHT SIDE: ORDER SUMMARY -->
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>$<%= total %></span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span style="color: #28a745;">Free</span>
+                </div>
+                
+                <hr>
+                
+                <div class="summary-row total-row">
+                    <span>Total</span>
+                    <span>$<%= total %></span>
+                </div>
+                
+                <a href="/checkout" class="btn-checkout">Proceed to Checkout &rarr;</a>
+            </div>
+
+        </div>
     <% } %>
-</body>
-</html>
+</div>
+
+<%- include('partials/footer') %>

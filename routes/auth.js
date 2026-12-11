@@ -4,12 +4,11 @@ const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 
 // --- REGISTER ---
-// Show the register form
 router.get('/register', (req, res) => {
     res.render('register', { title: 'Register' });
 });
 
-// Process the register form
+
 router.post('/register', async (req, res) => {
     const { name, email, password, address, phone } = req.body;
     
@@ -21,6 +20,11 @@ router.post('/register', async (req, res) => {
             req.flash('error', 'Email already registered');
             return res.redirect('/register');
         }
+        
+        if (password !== req.body.confirm_password) {
+         req.flash('error', 'Passwords do not match.');
+         return res.redirect('/register');
+    }
 
         const salt = await bcrypt.genSalt(12);
         const hashedPassword = await bcrypt.hash(password, salt);
@@ -81,12 +85,10 @@ router.get('/logout', (req, res) => {
 });
 
 // --- FORGOT PASSWORD ---
-// Show the form to enter email
 router.get('/forgot-password', (req, res) => {
     res.render('forgot-password', { title: 'Forgot Password' });
 });
 
-// Handle the email submission
 router.post('/forgot-password', async (req, res) => {
     const { email } = req.body;
     try {
@@ -96,18 +98,14 @@ router.post('/forgot-password', async (req, res) => {
             return res.redirect('/forgot-password');
         }
 
-        // Generate a random token
         const crypto = require('crypto');
         const token = crypto.randomBytes(20).toString('hex');
         
-        // Token expires in 1 hour
         const expiry = new Date(Date.now() + 3600000);
 
-        // Save token to DB
         await db.query('UPDATE users SET reset_token = ?, reset_token_expiry = ? WHERE email = ?', 
             [token, expiry, email]);
 
-        // SIMULATION: Instead of sending an email, we display the link on screen
         req.flash('success', `SIMULATED EMAIL: Click here to reset: <a href="/reset-password/${token}">Reset Password</a>`);
         res.redirect('/forgot-password');
 
@@ -118,7 +116,6 @@ router.post('/forgot-password', async (req, res) => {
 });
 
 // --- RESET PASSWORD ---
-// Show the reset form (requires token in URL)
 router.get('/reset-password/:token', async (req, res) => {
     const { token } = req.params;
     try {
@@ -134,7 +131,6 @@ router.get('/reset-password/:token', async (req, res) => {
     }
 });
 
-// Handle the new password submission
 router.post('/reset-password/:token', async (req, res) => {
     const { token } = req.params;
     const { password } = req.body;
@@ -145,11 +141,9 @@ router.post('/reset-password/:token', async (req, res) => {
             return res.redirect('/login');
         }
 
-        // Hash the new password
         const salt = await bcrypt.genSalt(12);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // Update password and clear token
         await db.query('UPDATE users SET password = ?, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = ?', 
             [hashedPassword, token]);
 

@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+
+<div class="product-details-container">
+    <div class="product-image-section">
+        <img src="<%= product.image_url %>" alt="<%= product.name %>">
+    </div>
+
+    <div class="product-info-section">
+        <h1><%= product.name %></h1>
+        
+        <div class="product-price">$<%= product.price %></div>
+        
+        <p class="product-description"><%= product.description %></p>
+
+        <div class="product-stock">
+            <% if (product.stock > 0) { %>
+                <span style="color: green;">In Stock (<%= product.stock %> available)</span>
+            <% } else { %>
+                <span style="color: red;">Out of Stock</span>
+            <% } %>
+        </div>
+
+        <hr style="width: 100%; border: 0; border-top: 1px solid #ddd; margin: 20px 0;">
+
+        <% if (product.stock > 0) { %>
+            <form action="/cart/add" method="POST" class="add-to-cart-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="product_id" value="<%= product.id %>">
+                
+                <div class="quantity-selector">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="<%= product.stock %>" required>
+                </div>
+
+                <button type="submit" class="btn-add-to-cart">Add to Cart</button>
+            </form>
+        <% } else { %>
+            <button class="btn-disabled" disabled>Out of Stock</button>
+        <% } %>
+
+        <!-- REVIEWS DISPLAY SECTION -->
+        <hr style="width: 100%; border: 0; border-top: 1px solid #ddd; margin: 30px 0 20px 0;">
+        
+        <div class="reviews-section">
+            <h3>Customer Reviews</h3>
+            
+            <div class="review-list" style="margin-top: 20px;">
+                <% if (typeof reviews !== 'undefined' && reviews.length > 0) { %>
+                    <% reviews.forEach(review => { %>
+                        <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong><%= review.reviewer_name %></strong>
+                                <span style="color: #ffc107; font-size: 18px;">
+                                    <% for(let i=0; i<review.rating; i++) { %>★<% } %>
+                                </span>
+                            </div>
+                            <p style="margin: 5px 0; color: #555;"><%= review.comment %></p>
+                            <small style="color: #999;"><%= new Date(review.created_at).toLocaleDateString() %></small>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p style="color: #666;"><em>No reviews yet. Buy this product to leave the first review!</em></p>
+                <% } %>
+            </div>
+        </div>
+
+        <a href="/" class="back-link" style="margin-top: 30px; display: inline-block;">&larr; Back to Shopping</a>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

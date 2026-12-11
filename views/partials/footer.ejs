@@ -4,5 +4,68 @@
         <p>&copy; 2026 StepNStyle - Footwear & Bags. All rights reserved.</p>
     </footer>
 
+    <!-- Scripts -->
+    <script>
+        // --- DROPDOWN MENU LOGIC ---
+        function openDropdown(event) {
+            event.stopPropagation();
+            document.getElementById("myDropdown").classList.add("show");
+        }
+
+        // Close Dropdown if clicked outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropbtn') && !event.target.closest('.dropbtn')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // --- VOICE SEARCH AI LOGIC ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            const micIcon = document.getElementById('micIcon');
+            const searchInput = document.getElementById('searchInput');
+
+            if (voiceBtn) {
+                voiceBtn.addEventListener('click', () => {
+                    recognition.start();
+                    if(micIcon) micIcon.style.color = 'red'; // Turns red while listening
+                });
+            }
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                if (searchInput) searchInput.value = transcript;
+                if(micIcon) micIcon.style.color = '#666'; // Resets color
+                if (searchInput) searchInput.form.submit(); // Automatically searches!
+            };
+
+            recognition.onspeechend = () => {
+                recognition.stop();
+                if(micIcon) micIcon.style.color = '#666';
+            };
+
+            recognition.onerror = () => {
+                if(micIcon) micIcon.style.color = '#666';
+                alert("Microphone access denied or an error occurred.");
+            };
+        } else {
+            const voiceBtn = document.getElementById('voiceBtn');
+            if (voiceBtn) voiceBtn.style.display = 'none';
+        }
+    </script>
+
+    
 </body>
 </html>

@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<div class="admin-container" style="flex-direction: column;">
+    <div class="admin-list-box" style="width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; border: none; padding: 0;">Manage Customer Orders</h2>
+            <a href="/admin" class="btn-add" style="width: auto; padding: 8px 15px; text-decoration: none; font-size: 14px; background: #666;">&larr; Back to Products</a>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (orders.length === 0) { %>
+                    <tr><td colspan="7" style="text-align: center;">No orders found.</td></tr>
+                <% } else { %>
+                    <% orders.forEach(order => { %>
+                        <tr>
+                            <td><strong>#<%= order.id %></strong></td>
+                            <td>
+                                <strong><%= order.customer_name %></strong><br>
+                                <small style="color: #888;"><%= order.customer_email %></small>
+                            </td>
+                            <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                            <td style="font-weight: bold;">$<%= order.total_amount %></td>
+                            <td><%= order.payment_method %></td>
+                            <td>
+                                <form action="/admin/orders/update-status/<%= order.id %>" method="POST" style="display: flex; gap: 5px;">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <select name="status" style="padding: 5px; border-radius: 5px; border: 1px solid #ccc;">
+                                        <option value="Pending" <%= order.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                                        <option value="Shipped" <%= order.status === 'Shipped' ? 'selected' : '' %>>Shipped</option>
+                                        <option value="Delivered" <%= order.status === 'Delivered' ? 'selected' : '' %>>Delivered</option>
+                                        <option value="Cancelled" <%= order.status === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="action-btn btn-edit" style="padding: 5px 10px;">Update</button>
+                                </form>
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="/orders/<%= order.id %>" class="action-btn btn-edit" target="_blank">Receipt</a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

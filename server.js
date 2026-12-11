@@ -3,6 +3,7 @@ const session = require('express-session');
 const path = require('path');
 const dotenv = require('dotenv');
 const flash = require('connect-flash');
+const csrf = require('csurf'); 
 
 dotenv.config();
 const db = require('./config/db');
@@ -19,17 +20,22 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Session & Flash Setup
 app.use(session({
-    secret: process.env.SESSION_SECRET,
+    secret: process.env.SESSION_SECRET || 'fallback_secret',
     resave: false,
     saveUninitialized: false
 }));
 app.use(flash());
 
-// Global Variables 
+// CSRF protection
+const csrfProtection = csrf();
+app.use(csrfProtection); 
+
+// Global Variables (Passed to all EJS templates)
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
     res.locals.error = req.flash('error');
     res.locals.success = req.flash('success');
+    res.locals.csrfToken = req.csrfToken(); 
     next();
 });
 
@@ -40,8 +46,17 @@ app.use('/', authRoutes);
 const cartRoutes = require('./routes/cart');
 app.use('/cart', cartRoutes);
 
-const productRoutes = require('./routes/products'); 
+const orderRoutes = require('./routes/orders');
+app.use('/orders', orderRoutes);
+
+const productRoutes = require('./routes/products');
 app.use('/', productRoutes);
+
+const checkoutRoutes = require('./routes/checkout');
+app.use('/checkout', checkoutRoutes);
+
+const adminRoutes = require('./routes/admin');
+app.use('/admin', adminRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 3000;

@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<div class="admin-container">
+    <div class="admin-form-box">
+        <h2>Add New Product</h2>
+        
+        <% if (typeof error !== 'undefined' && error.length > 0) { %>
+            <div style="color: red; background: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px;"><%= error %></div>
+        <% } %>
+        <% if (typeof success !== 'undefined' && success.length > 0) { %>
+            <div style="color: green; background: #e6ffe6; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px;"><%= success %></div>
+        <% } %>
+
+        <form action="/admin/products/add" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" name="name" placeholder="e.g., Nike Air Max" required>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 1;">
+                    <label>Price ($)</label>
+                    <input type="number" step="0.01" name="price" placeholder="99.99" required>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>Stock</label>
+                    <input type="number" name="stock" placeholder="10" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category_id" required>
+                    <option value="1">Shoes</option>
+                    <option value="2">Bags</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Image URL</label>
+                <input type="text" name="image_url" placeholder="/images/1.jpg" required>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="4" placeholder="Enter details..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-add">Add Product</button>
+        </form>
+    </div>
+
+    <div class="admin-list-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; border: none; padding: 0;">Current Inventory (<%= products.length %> Items)</h2>
+            <div style="display: flex; gap: 10px;">
+                <a href="/admin/users" class="btn-add" style="width: auto; padding: 8px 15px; text-decoration: none; font-size: 14px; background: #17a2b8;">View Users</a>
+                <a href="/admin/discounts" class="btn-add" style="width: auto; padding: 8px 15px; text-decoration: none; font-size: 14px; background: #ffc107; color: #333;">Discounts</a>
+                <a href="/admin/orders" class="btn-add" style="width: auto; padding: 8px 15px; text-decoration: none; font-size: 14px; background: #007bff;">View Orders</a>
+            </div>
+        </div>
+        
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% products.forEach(p => { %>
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <img src="<%= p.image_url %>" class="admin-product-img">
+                                <div>
+                                    <strong style="display: block; font-size: 15px;"><%= p.name %></strong>
+                                    <span style="color: #888; font-size: 12px;">ID: #<%= p.id %></span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-weight: bold;">$<%= p.price %></td>
+                        <td>
+                            <% if (p.stock > 5) { %>
+                                <span style="color: #28a745; font-weight: bold;"><%= p.stock %></span>
+                            <% } else if (p.stock > 0) { %>
+                                <span style="color: #ffc107; font-weight: bold;"><%= p.stock %> (Low)</span>
+                            <% } else { %>
+                                <span style="color: #dc3545; font-weight: bold;">Out of Stock</span>
+                            <% } %>
+                                                <td style="text-align: right; white-space: nowrap;">
+                            <!-- Edit Button -->
+                            <a href="/admin/products/edit/<%= p.id %>" class="action-btn btn-edit" style="vertical-align: middle;">Edit</a>
+                            
+                            <!-- Delete Button -->
+                            <form action="/admin/products/delete/<%= p.id %>" method="POST" style="display: inline-block; margin: 0; vertical-align: middle;">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Are you sure you want to delete <%= p.name %>?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div> 
+
+<%- include('../partials/footer') %>

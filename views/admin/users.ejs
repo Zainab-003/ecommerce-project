@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+
+<div class="admin-container" style="flex-direction: column;">
+    <div class="admin-list-box" style="width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; border: none; padding: 0;">Registered Users (<%= users.length %>)</h2>
+            <a href="/admin" class="btn-add" style="width: auto; padding: 8px 15px; text-decoration: none; font-size: 14px; background: #666;">&larr; Back to Products</a>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(user => { %>
+                    <tr>
+                        <td>#<%= user.id %></td>
+                        <td style="font-weight: bold;"><%= user.name %></td>
+                        <td><%= user.email %></td>
+                        <td><%= user.phone || '-' %></td>
+                        <td>
+                            <% if (user.role === 'admin') { %>
+                                <span class="status-badge status-shipped">Admin</span>
+                            <% } else { %>
+                                <span class="status-badge status-delivered">Customer</span>
+                            <% } %>
+                        </td>
+                        <td><%= new Date(user.created_at).toLocaleDateString() %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
