@@ -20,9 +20,14 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Session & Flash Setup
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'fallback_secret',
+    secret: process.env.SESSION_SECRET, 
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: { 
+        httpOnly: true, 
+        maxAge: 1000 * 60 * 60 * 24, 
+        sameSite: 'lax' 
+    }
 }));
 app.use(flash());
 

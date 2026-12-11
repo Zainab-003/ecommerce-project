@@ -25,7 +25,6 @@ router.get('/', isLoggedIn, async (req, res) => {
             total += item.price * item.quantity;
         });
 
-        // Fetch all active coupons from the database
         const [coupons] = await db.query('SELECT * FROM coupons WHERE is_active = TRUE');
 
         res.render('checkout', { 
@@ -44,29 +43,35 @@ router.get('/', isLoggedIn, async (req, res) => {
 
 // POST Process Order
 router.post('/place-order', isLoggedIn, async (req, res) => {
+    const connection = await db.getConnection(); 
+    
     try {
+        await connection.beginTransaction(); 
+
         const userId = req.session.user.id;
         const { shipping_address, payment_method, coupon_code } = req.body;
 
-        const [cartItems] = await db.query(`
-            SELECT c.quantity, p.id as product_id, p.price 
+        const [cartItems] = await connection.query(`
+            SELECT c.quantity, p.id as product_id, p.price, p.stock, p.name 
             FROM cart_items c 
             JOIN products p ON c.product_id = p.id 
             WHERE c.user_id = ?
         `, [userId]);
 
-        if (cartItems.length === 0) return res.redirect('/cart');
+        if (cartItems.length === 0) {
+            await connection.rollback();
+            return res.redirect('/cart');
+        }
 
         let total = 0;
         cartItems.forEach(item => total += item.price * item.quantity);
 
-        // Check the database for the coupon
         let discount = 0;
         let couponId = null;
 
         if (coupon_code && coupon_code.trim() !== '') {
-            const [coupons] = await db.query(
-                'SELECT * FROM coupons WHERE code = ? AND is_active = TRUE', 
+            const [coupons] = await connection.query(
+                'SELECT * FROM coupons WHERE code = ? AND is_active = TRUE AND (expiry_date IS NULL OR expiry_date >= CURDATE())', 
                 [coupon_code.trim().toUpperCase()]
             );
 
@@ -77,10 +82,12 @@ router.post('/place-order', isLoggedIn, async (req, res) => {
                 if (total >= coupon.min_cart_value) {
                     discount = total * (coupon.discount_percent / 100);
                 } else {
+                    await connection.rollback();
                     req.flash('error', `This coupon requires a minimum cart value of $${coupon.min_cart_value}.`);
                     return res.redirect('/checkout');
                 }
             } else {
+                await connection.rollback();
                 req.flash('error', 'Invalid or expired coupon code.');
                 return res.redirect('/checkout');
             }
@@ -88,31 +95,42 @@ router.post('/place-order', isLoggedIn, async (req, res) => {
 
         const finalTotal = total - discount;
 
-        // Create Order
-        const [orderResult] = await db.query(
+        const [orderResult] = await connection.query(
             'INSERT INTO orders (user_id, total_amount, discount_applied, coupon_id, shipping_address, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, "Pending")',
             [userId, finalTotal, discount, couponId, shipping_address, payment_method]
         );
         const orderId = orderResult.insertId;
 
         for (let item of cartItems) {
-            await db.query(
+            if (item.stock < item.quantity) {
+                await connection.rollback();
+                req.flash('error', `Sorry, ${item.name} just went out of stock.`);
+                return res.redirect('/cart');
+            }
+
+            await connection.query(
                 'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)',
                 [orderId, item.product_id, item.quantity, item.price]
             );
-            await db.query(
+            await connection.query(
                 'UPDATE products SET stock = stock - ? WHERE id = ?',
                 [item.quantity, item.product_id]
             );
         }
 
-        // Clear Cart
-        await db.query('DELETE FROM cart_items WHERE user_id = ?', [userId]);
+        await connection.query('DELETE FROM cart_items WHERE user_id = ?', [userId]);
+
+        await connection.commit(); 
+        
+        connection.release();
 
         req.flash('success', 'Order placed successfully!');
         res.redirect(`/orders/${orderId}`); 
 
     } catch (err) {
+        await connection.rollback(); 
+        connection.release();
+        
         console.error(err);
         res.status(500).send('Server Error during checkout.');
     }

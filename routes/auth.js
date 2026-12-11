@@ -2,41 +2,39 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
+const { body, validationResult } = require('express-validator');
+// Register
+router.post('/register', [
+    // Validation rules
+    body('name').notEmpty().withMessage('Name is required'),
+    body('email').isEmail().withMessage('Must be a valid email address'),
+    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+    body('phone').isNumeric().withMessage('Phone must contain only numbers').isLength({ min: 10, max: 15 }).withMessage('Phone must be 10-15 digits')
+], async (req, res) => {
+    // Check for validation errors
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        req.flash('error', errors.array()[0].msg);
+        return res.redirect('/register');
+    }
 
-// --- REGISTER ---
-router.get('/register', (req, res) => {
-    res.render('register', { title: 'Register' });
-});
-
-router.post('/register', async (req, res) => {
     const { name, email, password, address, phone, confirm_password } = req.body;
     
     try {
-        // 1. Check if email already exists
         const [exists] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
         if (exists.length > 0) {
             req.flash('error', 'Email already registered');
             return res.redirect('/register');
         }
         
-        // 2. Check if passwords match
         if (password !== confirm_password) {
             req.flash('error', 'Passwords do not match.');
             return res.redirect('/register');
         }
 
-        // 3. Check phone number format
-        const phoneRegex = /^[0-9]{10,15}$/;
-        if (!phoneRegex.test(phone)) {
-            req.flash('error', 'Phone number must be between 10 and 15 digits and contain only numbers.');
-            return res.redirect('/register');
-        }
-
-        // 4. Hash the password
         const salt = await bcrypt.genSalt(12);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // 5. Insert into database
         await db.query(
             'INSERT INTO users (name, email, password, address, phone, role) VALUES (?, ?, ?, ?, ?, "user")',
             [name, email, hashedPassword, address, phone]
@@ -51,17 +49,13 @@ router.post('/register', async (req, res) => {
     }
 });
 
-// --- LOGIN ---
-router.get('/login', (req, res) => {
-    res.render('login', { title: 'Login' });
-});
-
+// LOGIN 
 router.post('/login', async (req, res) => {
     const { email, password } = req.body;
     try {
         const [users] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
         if (users.length === 0) {
-            req.flash('error', 'User not found');
+            req.flash('error', 'Invalid email or password'); 
             return res.redirect('/login');
         }
 
@@ -69,11 +63,10 @@ router.post('/login', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         
         if (!isMatch) {
-            req.flash('error', 'Incorrect password');
+            req.flash('error', 'Invalid email or password'); 
             return res.redirect('/login');
         }
 
-        // Save all necessary user data to the session
         req.session.user = { 
             id: user.id, 
             name: user.name, 
@@ -82,12 +75,11 @@ router.post('/login', async (req, res) => {
             address: user.address,
             phone: user.phone
         };
-        
         req.flash('success', 'Welcome back!');
         res.redirect('/');
     } catch (err) {
         console.error(err);
-        res.status(500).send('Error during login');
+        res.send('Error during login');
     }
 });
 
@@ -114,7 +106,7 @@ router.post('/forgot-password', async (req, res) => {
         const crypto = require('crypto');
         const token = crypto.randomBytes(20).toString('hex');
         
-        const expiry = new Date(Date.now() + 3600000); // 1 hour from now
+        const expiry = new Date(Date.now() + 3600000); 
 
         await db.query('UPDATE users SET reset_token = ?, reset_token_expiry = ? WHERE email = ?', 
             [token, expiry, email]);
