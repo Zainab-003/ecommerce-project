@@ -73,7 +73,7 @@ ER diagram: `docs/ER-diagram.png`
 
 ### 1. Clone and install
 ```bash
-git clone <your-github-repo-link>
+git clone <https://github.com/Zainab-003/StepNStyle_ecommerce_project>
 cd ecommerce-project
 npm install
 ```
