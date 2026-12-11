@@ -10,15 +10,30 @@
 
         <form action="/register" method="POST">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            
             <input type="text" name="name" placeholder="Full Name" required>
             <input type="email" name="email" placeholder="Email Address" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <div class="form-group">
-             <label>Confirm Password</label>
-            <input type="password" name="confirm_password" required>
+            
+            <!-- Password Field with Eye Icon -->
+            <div style="position: relative;">
+                <input type="password" id="regPassword" name="password" placeholder="Password" required style="padding-right: 40px;">
+                <i class="bi bi-eye-slash" id="toggleRegPassword" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666; font-size: 18px;"></i>
             </div>
+
+            <!-- Confirm Password Field with Eye Icon -->
+            <div style="position: relative;">
+                <input type="password" id="regConfirmPassword" name="confirm_password" placeholder="Confirm Password" required style="padding-right: 40px;">
+                <i class="bi bi-eye-slash" id="toggleRegConfirmPassword" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666; font-size: 18px;"></i>
+            </div>
+
             <input type="text" name="address" placeholder="Shipping Address" required>
-            <input type="text" name="phone" placeholder="Phone Number" required>
+            
+            <input type="text" name="phone" 
+                   pattern="[0-9]{10,15}" 
+                   title="Phone number must be 10 to 15 digits and contain only numbers" 
+                   oninput="this.value = this.value.replace(/[^0-9]/g, '')" 
+                   placeholder="Phone Number (e.g., 0123456789)" required>
+
             <button type="submit">Register</button>
         </form>
         

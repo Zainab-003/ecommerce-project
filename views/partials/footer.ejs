@@ -1,10 +1,11 @@
-    </main>
+</main>
 
     <footer>
         <p>&copy; 2026 StepNStyle - Footwear & Bags. All rights reserved.</p>
     </footer>
 
     <script>
+        // --- DROPDOWN MENU LOGIC ---
         function openDropdown(event) {
             event.stopPropagation();
             document.getElementById("myDropdown").classList.add("show");
@@ -61,8 +62,27 @@
             const voiceBtn = document.getElementById('voiceBtn');
             if (voiceBtn) voiceBtn.style.display = 'none';
         }
+
+        // --- SHOW/HIDE PASSWORD LOGIC ---
+        function setupPasswordToggle(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (input && icon) {
+                icon.addEventListener('click', function () {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    this.classList.toggle('bi-eye');
+                    this.classList.toggle('bi-eye-slash');
+                });
+            }
+        }
+
+        // Initialize toggles for Login and Register pages
+        setupPasswordToggle('loginPassword', 'toggleLoginPassword');
+        setupPasswordToggle('regPassword', 'toggleRegPassword');
+        setupPasswordToggle('regConfirmPassword', 'toggleRegConfirmPassword');
     </script>
 
-    
 </body>
 </html>
