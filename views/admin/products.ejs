@@ -1,9 +1,12 @@
 <%- include('../partials/header') %>
 
 <div class="admin-container">
+    
+    <!-- LEFT SIDE: ADD PRODUCT FORM -->
     <div class="admin-form-box">
         <h2>Add New Product</h2>
         
+        <!-- Flash Messages -->
         <% if (typeof error !== 'undefined' && error.length > 0) { %>
             <div style="color: red; background: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px;"><%= error %></div>
         <% } %>
@@ -39,8 +42,9 @@
             </div>
 
             <div class="form-group">
-                <label>Image URL</label>
-                <input type="text" name="image_url" placeholder="/images/1.jpg" required>
+                <label>Image URLs (Separate multiple images with commas)</label>
+                <input type="text" name="image_url" placeholder="/images/1.jpg, /images/2.jpg" required>
+                <small style="color: #666; display: block; margin-top: 5px;">Example: /images/1.jpg, /images/1_1.jpg, /images/1_2.jpg</small>
             </div>
 
             <div class="form-group">
@@ -52,7 +56,9 @@
         </form>
     </div>
 
+    <!-- RIGHT SIDE: PRODUCT LIST -->
     <div class="admin-list-box">
+        
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 10px; margin-bottom: 20px;">
             <h2 style="margin: 0; border: none; padding: 0;">Current Inventory (<%= products.length %> Items)</h2>
             <div style="display: flex; gap: 10px;">
@@ -76,7 +82,11 @@
                     <tr>
                         <td>
                             <div style="display: flex; align-items: center; gap: 15px;">
-                                <img src="<%= p.image_url %>" class="admin-product-img">
+                                <% 
+                                    // Get only the first image to show in the table
+                                    const firstImage = p.image_url ? p.image_url.split(',')[0].trim() : '/images/placeholder.jpg'; 
+                                %>
+                                <img src="<%= firstImage %>" class="admin-product-img">
                                 <div>
                                     <strong style="display: block; font-size: 15px;"><%= p.name %></strong>
                                     <span style="color: #888; font-size: 12px;">ID: #<%= p.id %></span>
@@ -92,11 +102,9 @@
                             <% } else { %>
                                 <span style="color: #dc3545; font-weight: bold;">Out of Stock</span>
                             <% } %>
-                                                <td style="text-align: right; white-space: nowrap;">
-                            <!-- Edit Button -->
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
                             <a href="/admin/products/edit/<%= p.id %>" class="action-btn btn-edit" style="vertical-align: middle;">Edit</a>
-                            
-                            <!-- Delete Button -->
                             <form action="/admin/products/delete/<%= p.id %>" method="POST" style="display: inline-block; margin: 0; vertical-align: middle;">
                                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                 <button type="submit" class="action-btn btn-delete" onclick="return confirm('Are you sure you want to delete <%= p.name %>?');">Delete</button>

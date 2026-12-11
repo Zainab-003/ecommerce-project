@@ -3,9 +3,20 @@
 <div class="checkout-container">
     <h1 class="checkout-title">Checkout</h1>
 
-    <form action="/checkout/place-order" method="POST" class="checkout-form">
+    <!-- Flash Messages -->
+    <% if (typeof error !== 'undefined' && error.length > 0) { %>
+        <div class="flash-message flash-error" style="margin: 0 0 20px 0;"><%= error %></div>
+    <% } %>
+
+    <form action="/checkout/place-order" method="POST" class="checkout-form" id="checkoutForm">
         <!-- CSRF Token -->
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <!-- Hidden Input for JS to read the raw total -->
+        <input type="hidden" id="rawTotalValue" value="<%= total %>">
+        
+        <!-- Hidden Input for the applied coupon -->
+        <input type="hidden" name="coupon_code" id="hiddenCouponCode" value="">
 
         <div class="checkout-layout">
             
@@ -42,7 +53,10 @@
                     <div class="summary-items">
                         <% cartItems.forEach(item => { %>
                             <div class="summary-item">
-                                <img src="<%= item.image_url %>" alt="<%= item.name %>">
+                                <% 
+                                    const checkoutImage = item.image_url ? item.image_url.split(',')[0].trim() : '/images/placeholder.jpg'; 
+                                %>
+                                <img src="<%= checkoutImage %>" alt="<%= item.name %>">
                                 <div class="summary-item-info">
                                     <h4><%= item.name %></h4>
                                     <p>Qty: <%= item.quantity %></p>
@@ -54,18 +68,32 @@
                         <% }) %>
                     </div>
 
+                    <!-- Link to change quantity in cart -->
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <a href="/cart" style="color: #007bff; text-decoration: none; font-size: 14px; font-weight: bold;">&larr; Change Quantities in Cart</a>
+                    </div>
+
                     <hr>
 
+                    <!-- COUPON SECTION (NO RELOAD) -->
                     <div class="form-group coupon-group">
-                        <label>Have a Coupon Code?</label>
-                        <input type="text" name="coupon_code" placeholder="Type code here...">
+                        <label>Apply Coupon</label>
                         
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="couponInput" placeholder="Enter code" style="flex: 1; text-transform: uppercase; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            <button type="button" onclick="applyCoupon()" style="padding: 10px 20px; background: #1a1a1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Apply</button>
+                        </div>
+
+                        <!-- Message Display -->
+                        <p id="couponMessage" style="margin-top: 10px; font-size: 13px; font-weight: bold; display: none;"></p>
+                        
+                        <!-- Available Coupons List -->
                         <% if (typeof activeCoupons !== 'undefined' && activeCoupons.length > 0) { %>
-                            <div style="margin-top: 10px; padding: 10px; background: #e6f7ff; border: 1px solid #007bff; border-radius: 5px;">
+                            <div style="margin-top: 10px; padding: 10px; background: #e6f7ff; border: 1px dashed #007bff; border-radius: 5px;">
                                 <p style="margin: 0; font-size: 13px; color: #0056b3; font-weight: bold;">Available Offers:</p>
                                 <ul style="margin: 5px 0 0 0; padding-left: 20px; font-size: 13px; color: #0056b3;">
-                                    <% activeCoupons.forEach(coupon => { %>
-                                        <li><strong><%= coupon.code %></strong>: <%= coupon.discount_percent %>% off (Min. spend $<%= coupon.min_cart_value %>)</li>
+                                    <% activeCoupons.forEach(c => { %>
+                                        <li><strong><%= c.code %></strong>: <%= c.discount_percent %>% off (Min. spend $<%= c.min_cart_value %>)</li>
                                     <% }) %>
                                 </ul>
                             </div>
@@ -74,18 +102,26 @@
 
                     <hr>
 
+                    <!-- TOTALS (Updated by JS) -->
                     <div class="summary-totals">
                         <div class="summary-row">
                             <span>Subtotal</span>
                             <span>$<%= total %></span>
                         </div>
+                        
+                        <!-- Discount Row (Hidden by default) -->
+                        <div class="summary-row" id="discountRow" style="color: #dc3545; display: none;">
+                            <span>Discount</span>
+                            <span id="discountAmount">-$0.00</span>
+                        </div>
+                        
                         <div class="summary-row">
                             <span>Shipping</span>
                             <span style="color: #28a745;">Free</span>
                         </div>
                         <div class="summary-row total-row">
                             <span>Total</span>
-                            <span>$<%= finalTotal %></span>
+                            <span id="finalTotal">$<%= total %></span>
                         </div>
                     </div>
 
@@ -96,5 +132,50 @@
         </div>
     </form>
 </div>
+
+<!-- JAVASCRIPT FOR INSTANT COUPON CHECK -->
+<script>
+    function applyCoupon() {
+        const rawTotal = parseFloat(document.getElementById('rawTotalValue').value);
+        const code = document.getElementById('couponInput').value.trim();
+        const messageEl = document.getElementById('couponMessage');
+        
+        if (code === '') {
+            messageEl.style.display = 'block';
+            messageEl.style.color = 'red';
+            messageEl.innerText = 'Please enter a coupon code.';
+            return;
+        }
+
+        messageEl.style.display = 'block';
+        messageEl.style.color = '#666';
+        messageEl.innerText = 'Checking...';
+
+        fetch(`/checkout/validate-coupon?code=${code}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.valid) {
+                    messageEl.style.color = 'green';
+                    messageEl.innerText = `Coupon applied successfully! (${data.discount_percent}% off)`;
+                    
+                    document.getElementById('discountRow').style.display = 'flex';
+                    document.getElementById('discountAmount').innerText = `-$${data.discountAmount}`;
+                    document.getElementById('finalTotal').innerText = `$${data.finalTotal}`;
+                    document.getElementById('hiddenCouponCode').value = code;
+                } else {
+                    messageEl.style.color = 'red';
+                    messageEl.innerText = data.message;
+                    
+                    document.getElementById('discountRow').style.display = 'none';
+                    document.getElementById('finalTotal').innerText = `$${rawTotal.toFixed(2)}`;
+                    document.getElementById('hiddenCouponCode').value = '';
+                }
+            })
+            .catch(err => {
+                messageEl.style.color = 'red';
+                messageEl.innerText = 'Error checking coupon.';
+            });
+    }
+</script>
 
 <%- include('partials/footer') %>

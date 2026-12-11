@@ -2,8 +2,13 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
-const { body, validationResult } = require('express-validator');
-// Register
+const { body, validationResult } = require('express-validator'); // <--- MUST BE HERE
+
+// --- REGISTER ---
+router.get('/register', (req, res) => {
+    res.render('register', { title: 'Register' });
+});
+
 router.post('/register', [
     // Validation rules
     body('name').notEmpty().withMessage('Name is required'),
@@ -44,18 +49,21 @@ router.post('/register', [
         res.redirect('/login');
     } catch (err) {
         console.error("Registration Error:", err); 
-        // SECURITY FIX: Do not send err.message to the client
         res.status(500).send('Error during registration. Please try again later.');
     }
 });
 
-// LOGIN 
+// --- LOGIN ---
+router.get('/login', (req, res) => {
+    res.render('login', { title: 'Login' });
+});
+
 router.post('/login', async (req, res) => {
     const { email, password } = req.body;
     try {
         const [users] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
         if (users.length === 0) {
-            req.flash('error', 'Invalid email or password'); 
+            req.flash('error', 'Invalid email or password');
             return res.redirect('/login');
         }
 
@@ -63,7 +71,7 @@ router.post('/login', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         
         if (!isMatch) {
-            req.flash('error', 'Invalid email or password'); 
+            req.flash('error', 'Invalid email or password');
             return res.redirect('/login');
         }
 
@@ -75,11 +83,12 @@ router.post('/login', async (req, res) => {
             address: user.address,
             phone: user.phone
         };
+        
         req.flash('success', 'Welcome back!');
         res.redirect('/');
     } catch (err) {
         console.error(err);
-        res.send('Error during login');
+        res.status(500).send('Error during login');
     }
 });
 
@@ -106,7 +115,7 @@ router.post('/forgot-password', async (req, res) => {
         const crypto = require('crypto');
         const token = crypto.randomBytes(20).toString('hex');
         
-        const expiry = new Date(Date.now() + 3600000); 
+        const expiry = new Date(Date.now() + 3600000); // 1 hour from now
 
         await db.query('UPDATE users SET reset_token = ?, reset_token_expiry = ? WHERE email = ?', 
             [token, expiry, email]);

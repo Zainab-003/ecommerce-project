@@ -32,19 +32,16 @@ router.post('/products/delete/:id', isAdmin, async (req, res) => {
         res.redirect('/admin');
     } catch (err) {
         console.error(err);
-        req.flash('error', 'Error deleting product (it might be linked to an order).');
+        req.flash('error', 'Error deleting product.');
         res.redirect('/admin');
     }
 });
+
 router.get('/products/edit/:id', isAdmin, async (req, res) => {
     try {
         const [products] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
         if (products.length === 0) return res.redirect('/admin');
-        
-        res.render('admin/edit-product', { 
-            title: 'Edit Product', 
-            product: products[0] 
-        });
+        res.render('admin/edit-product', { title: 'Edit Product', product: products[0] });
     } catch (err) {
         console.error(err);
         res.redirect('/admin');
@@ -65,6 +62,7 @@ router.post('/products/edit/:id', isAdmin, async (req, res) => {
     }
 });
 
+// --- ORDERS ---
 router.get('/orders', isAdmin, async (req, res) => {
     try {
         const [orders] = await db.query(`
@@ -73,11 +71,7 @@ router.get('/orders', isAdmin, async (req, res) => {
             JOIN users u ON o.user_id = u.id 
             ORDER BY o.created_at DESC
         `);
-        
-        res.render('admin/orders', { 
-            title: 'Manage Orders - Admin', 
-            orders: orders 
-        });
+        res.render('admin/orders', { title: 'Manage Orders - Admin', orders: orders });
     } catch (err) {
         console.error(err);
         res.status(500).send('Server Error');
@@ -86,11 +80,8 @@ router.get('/orders', isAdmin, async (req, res) => {
 
 router.post('/orders/update-status/:id', isAdmin, async (req, res) => {
     try {
-        const orderId = req.params.id;
         const { status } = req.body;
-
-        await db.query('UPDATE orders SET status = ? WHERE id = ?', [status, orderId]);
-        
+        await db.query('UPDATE orders SET status = ? WHERE id = ?', [status, req.params.id]);
         req.flash('success', 'Order status updated successfully!');
         res.redirect('/admin/orders');
     } catch (err) {
@@ -99,6 +90,7 @@ router.post('/orders/update-status/:id', isAdmin, async (req, res) => {
     }
 });
 
+// --- USERS ---
 router.get('/users', isAdmin, async (req, res) => {
     try {
         const [users] = await db.query('SELECT id, name, email, phone, role, created_at FROM users ORDER BY created_at DESC');
@@ -109,6 +101,7 @@ router.get('/users', isAdmin, async (req, res) => {
     }
 });
 
+// --- DISCOUNTS ---
 router.get('/discounts', isAdmin, async (req, res) => {
     try {
         const [coupons] = await db.query('SELECT * FROM coupons ORDER BY id DESC');
@@ -122,12 +115,10 @@ router.get('/discounts', isAdmin, async (req, res) => {
 router.post('/discounts/add', isAdmin, async (req, res) => {
     try {
         const { code, discount_percent, min_cart_value } = req.body;
-        
         await db.query(
             'INSERT INTO coupons (code, discount_percent, min_cart_value) VALUES (?, ?, ?)',
             [code.toUpperCase(), discount_percent, min_cart_value]
         );
-        
         req.flash('success', 'Coupon created successfully!');
         res.redirect('/admin/discounts');
     } catch (err) {
