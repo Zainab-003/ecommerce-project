@@ -48,7 +48,7 @@ router.get('/products', async (req, res) => {
     }
 });
 
-// PRODUCT DETAILS PAGE
+// 3. PRODUCT DETAILS PAGE (Includes Reviews)
 router.get('/product/:id', async (req, res) => {
     try {
         const [products] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
@@ -76,14 +76,28 @@ router.get('/product/:id', async (req, res) => {
         res.send("Error loading product");
     }
 });
-// 4. SEARCH ROUTE 
+
 router.get('/search', async (req, res) => {
     try {
-        const searchQuery = req.query.q || '';
-        const [products] = await db.query(
-            'SELECT * FROM products WHERE name LIKE ? OR description LIKE ?', 
-            [`%${searchQuery}%`, `%${searchQuery}%`]
-        );
+        let searchQuery = req.query.q || '';
+        searchQuery = searchQuery.trim().toLowerCase();
+
+        let searchTerm = `%${searchQuery}%`;
+        if (searchQuery === 'bag' || searchQuery === 'bags') {
+            searchTerm = '%bag%'; 
+        } else if (searchQuery === 'shoe' || searchQuery === 'shoes') {
+            searchTerm = '%shoe%'; 
+        }
+
+        const [products] = await db.query(`
+            SELECT p.* 
+            FROM products p 
+            LEFT JOIN categories c ON p.category_id = c.id
+            WHERE p.name LIKE ? 
+               OR p.description LIKE ? 
+               OR c.name LIKE ?
+        `, [searchTerm, searchTerm, searchTerm]);
+
         res.render('home', { 
             title: `Search Results for: ${searchQuery}`, 
             products: products, 
@@ -115,22 +129,6 @@ router.get('/category/:name', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.send("Error loading category");
-    }
-});
-
-// PRODUCT DETAILS PAGE
-router.get('/product/:id', async (req, res) => {
-    try {
-        const [products] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
-        if (products.length === 0) return res.send('Product not found');
-        
-        res.render('product-details', { 
-            title: products[0].name, 
-            product: products[0] 
-        });
-    } catch (err) {
-        console.error(err);
-        res.send("Error loading product");
     }
 });
 
