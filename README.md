@@ -4,7 +4,7 @@ StepNStyle is a fully functional, responsive e-commerce platform specializing in
 
 ## Tech Stack
 - **Backend:** Node.js, Express.js
-- **Frontend:** EJS (Embedded JavaScript Templates), HTML5, CSS3, Vanilla JavaScript
+- **Frontend:** EJS (Embedded JavaScript Templates), HTML5, CSS3, JavaScript
 - **Database:** MySQL (using `mysql2` with prepared statements)
 - **Security:** Bcrypt (password hashing), CSRF Protection (`csurf`), Express-Session (authentication), Express-Validator
 - **AI Feature:** Web Speech API (Voice Search)
