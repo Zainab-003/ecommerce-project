@@ -1,9 +1,9 @@
 exports.isLoggedIn = (req, res, next) => {
     if (req.session.user) {
-        next();
+        next(); //if user logged in aloow them to access the route
     } else {
         req.flash('error', 'Please log in first.');
-        res.redirect('/login');
+        res.redirect('/login'); // redirect to login page if not logged in
     }
 };
 
