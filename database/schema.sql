@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 
--- SEED DATA
+-- Sample Data 
 INSERT INTO categories (name, description) VALUES 
 ('Shoes', 'Sneakers, boots, and sandals'),
 ('Bags', 'Handbags, backpacks, and totes');
