@@ -14,7 +14,6 @@
             <img id="mainProductImage" src="<%= images[0].trim() %>" alt="<%= product.name %>" style="width: 100%; max-width: 400px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
         </div>
         
-        <!-- Thumbnails -->
         <% if (images.length > 1) { %>
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                 <% images.forEach(img => { %>
@@ -28,7 +27,7 @@
         <% } %>
     </div>
 
-    <!-- RIGHT SIDE: DETAILS -->
+    <!-- DETAILS -->
     <div class="product-info-section">
         <h1><%= product.name %></h1>
         

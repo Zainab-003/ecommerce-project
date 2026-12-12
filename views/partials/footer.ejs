@@ -5,7 +5,7 @@
     </footer>
 
     <script>
-        // --- DROPDOWN MENU LOGIC ---
+        
         function openDropdown(event) {
             event.stopPropagation();
             document.getElementById("myDropdown").classList.add("show");
@@ -23,7 +23,7 @@
             }
         }
 
-        // --- VOICE SEARCH AI LOGIC ---
+        // VOICE SEARCH AI LOGIC 
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
@@ -63,7 +63,7 @@
             if (voiceBtn) voiceBtn.style.display = 'none';
         }
 
-        // --- SHOW/HIDE PASSWORD LOGIC ---
+        // SHOW/HIDE PASSWORD LOGIC
         function setupPasswordToggle(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);

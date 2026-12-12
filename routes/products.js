@@ -48,7 +48,7 @@ router.get('/products', async (req, res) => {
     }
 });
 
-// 3. PRODUCT DETAILS PAGE (Includes Reviews)
+// 3. PRODUCT DETAILS PAGE 
 router.get('/product/:id', async (req, res) => {
     try {
         const [products] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);

@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require('../config/db');
 const { isLoggedIn } = require('../middleware/auth');
 
-// GET ALL ORDERS (Order History Page)
+// GET ALL ORDERS 
 router.get('/', isLoggedIn, async (req, res) => {
     try {
         const userId = req.session.user.id;
@@ -21,7 +21,7 @@ router.get('/', isLoggedIn, async (req, res) => {
     }
 });
 
-// GET ORDER DETAILS (Receipt Page)
+// GET ORDER DETAILS 
 router.get('/:id', isLoggedIn, async (req, res) => {
     try {
         const orderId = req.params.id;
@@ -62,7 +62,7 @@ router.get('/:id', isLoggedIn, async (req, res) => {
     }
 });
 
-// POST NEW REVIEW (From the Order Details Page)
+// POST NEW REVIEW 
 router.post('/:orderId/review/:productId', isLoggedIn, async (req, res) => {
     try {
         const orderId = req.params.orderId;
